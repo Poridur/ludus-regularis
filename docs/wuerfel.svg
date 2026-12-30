@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="482" viewBox="0 0 624 482" font-family="Georgia, 'Times New Roman', serif">
+<rect width="624" height="482" rx="14" fill="#f4e6c2"/>
+<text x="312" y="32" text-anchor="middle" font-size="16" font-style="italic" fill="#3a2616">Wibolds Würfel: Vokale nach Augenzahl, Konsonanten auf der Pyramide</text>
+<text x="182" y="50" text-anchor="middle" font-size="14" fill="#a8321f">I</text>
+<text x="258" y="50" text-anchor="middle" font-size="14" fill="#a8321f">II</text>
+<text x="334" y="50" text-anchor="middle" font-size="14" fill="#a8321f">III</text>
+<text x="410" y="50" text-anchor="middle" font-size="14" fill="#a8321f">IV</text>
+<text x="486" y="50" text-anchor="middle" font-size="14" fill="#a8321f">V</text>
+<text x="562" y="50" text-anchor="middle" font-size="14" fill="#a8321f">VI</text>
+<text x="20" y="94" font-size="17" fill="#3a2616">Würfel 1</text>
+<rect x="150" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="182" y="97.1" text-anchor="middle" font-size="26" font-style="italic" fill="#3a2616">a</text>
+<rect x="226" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="243.92000000000002" y="80.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">e</text>
+<text x="272.08" y="108.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">i</text>
+<rect x="302" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="319.28" y="79.58" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<text x="334" y="94.3" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<text x="348.72" y="109.02" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">a</text>
+<rect x="378" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="395.92" y="80.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">e</text>
+<text x="424.08" y="80.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">i</text>
+<text x="395.92" y="108.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<text x="424.08" y="108.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<rect x="454" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="471.28" y="78.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="500.72" y="78.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="486" y="93.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="471.28" y="107.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="500.72" y="107.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<rect x="530" y="56" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="549.2" y="75.33" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="574.8" y="75.33" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="549.2" y="93.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="574.8" y="93.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="549.2" y="111.17" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<text x="574.8" y="111.17" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="20" y="186" font-size="17" fill="#3a2616">Würfel 2</text>
+<rect x="150" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="182" y="189.1" text-anchor="middle" font-size="26" font-style="italic" fill="#3a2616">e</text>
+<rect x="226" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="243.92000000000002" y="172.22000000000003" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">i</text>
+<text x="272.08" y="200.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<rect x="302" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="319.28" y="171.58" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<text x="334" y="186.3" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">a</text>
+<text x="348.72" y="201.02" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">e</text>
+<rect x="378" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="395.92" y="172.22000000000003" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">i</text>
+<text x="424.08" y="172.22000000000003" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<text x="395.92" y="200.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<text x="424.08" y="200.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">a</text>
+<rect x="454" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="471.28" y="170.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="500.72" y="170.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="486" y="185.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="471.28" y="199.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<text x="500.72" y="199.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<rect x="530" y="148" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="549.2" y="167.33" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="574.8" y="167.33" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="549.2" y="185.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="574.8" y="185.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<text x="549.2" y="203.17000000000002" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="574.8" y="203.17000000000002" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="20" y="278" font-size="17" fill="#3a2616">Würfel 3</text>
+<rect x="150" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="182" y="281.1" text-anchor="middle" font-size="26" font-style="italic" fill="#3a2616">i</text>
+<rect x="226" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="243.92000000000002" y="264.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<text x="272.08" y="292.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<rect x="302" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="319.28" y="263.58" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">a</text>
+<text x="334" y="278.3" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">e</text>
+<text x="348.72" y="293.02000000000004" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">i</text>
+<rect x="378" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="395.92" y="264.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">o</text>
+<text x="424.08" y="264.22" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">v</text>
+<text x="395.92" y="292.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">a</text>
+<text x="424.08" y="292.38" text-anchor="middle" font-size="18" font-style="italic" fill="#3a2616">e</text>
+<rect x="454" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="471.28" y="262.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="500.72" y="262.53" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="486" y="277.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<text x="471.28" y="291.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="500.72" y="291.97" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<rect x="530" y="240" width="64" height="64" rx="11" fill="#fffaf0" stroke="#8a6a3a" stroke-width="1.5"/>
+<text x="549.2" y="259.33000000000004" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="574.8" y="259.33000000000004" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">o</text>
+<text x="549.2" y="277.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">v</text>
+<text x="574.8" y="277.25" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">a</text>
+<text x="549.2" y="295.17" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">e</text>
+<text x="574.8" y="295.17" text-anchor="middle" font-size="15" font-style="italic" fill="#3a2616">i</text>
+<text x="20" y="392" font-size="17" fill="#3a2616">Pyramide</text>
+<text x="20" y="414" font-size="13" fill="#6b5536">gelesen wird</text>
+<text x="20" y="430" font-size="13" fill="#6b5536">die untere Seite</text>
+<path d="M200 342 L248 426 L152 426 Z" fill="#ead6a6" stroke="#8a6a3a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="200" y="372" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">b</text>
+<text x="180" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">c</text>
+<text x="220" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">d</text>
+<text x="200" y="394" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">f</text>
+<path d="M300 342 L348 426 L252 426 Z" fill="#ead6a6" stroke="#8a6a3a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="300" y="372" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">g</text>
+<text x="280" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">h</text>
+<text x="320" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">k</text>
+<text x="300" y="394" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">l</text>
+<path d="M400 342 L448 426 L352 426 Z" fill="#ead6a6" stroke="#8a6a3a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="400" y="372" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">m</text>
+<text x="380" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">n</text>
+<text x="420" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">p</text>
+<text x="400" y="394" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">r</text>
+<path d="M500 342 L548 426 L452 426 Z" fill="#ead6a6" stroke="#8a6a3a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="500" y="372" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">s</text>
+<text x="480" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">t</text>
+<text x="520" y="412" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">x</text>
+<text x="500" y="394" text-anchor="middle" font-size="17" font-style="italic" fill="#3a2616">z</text>
+<text x="312" y="452" text-anchor="middle" font-size="12" fill="#6b5536">Jede Seite trägt so viele Vokale, wie sie Augen hat, im Kreis A E I O V.</text>
+<text x="312" y="469" text-anchor="middle" font-size="12" fill="#6b5536">Nach Gesta episcoporum Cameracensium I 89, MGH SS 7, S. 436.</text>
+</svg>

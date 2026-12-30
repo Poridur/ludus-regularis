@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "Wenn du dieses Spiel oder seine Rekonstruktion zitierst, nutze bitte diese Angaben."
+title: "Ludus regularis – Wibolds Tugendspiel"
+type: software
+authors:
+  - given-names: J. G.
+    family-names: Kuhn
+    alias: Poridur
+version: 0.7.3
+date-released: 2026-12-30
+license: GPL-3.0-or-later
+keywords:
+  - Ludus regularis
+  - Wibold von Cambrai
+  - mittelalterliche Spiele
+  - Würfelspiel
+  - Tugenden
+references:
+  - type: book
+    title: "Gesta episcoporum Cameracensium"
+    editors:
+      - family-names: Bethmann
+        given-names: Ludwig Conrad
+    collection-title: "Monumenta Germaniae Historica, Scriptores 7"
+    year: 1846
+    pages: "433-437"
+  - type: article
+    title: "Ludus Regularis: The Clergy Game"
+    authors:
+      - family-names: Cardoso
+        given-names: Carla
+    journal: "Board Game Studies Journal"
+    volume: 17
+    issue: 1
+    year: 2023
+    start: 47
+    end: 92
+    doi: 10.2478/bgs-2023-0002
+  - type: article
+    title: "Wibold's Ludus Regularis, a 10th Century Board Game"
+    authors:
+      - family-names: Pulskamp
+        given-names: Richard J.
+      - family-names: Otero
+        given-names: Daniel E.
+    journal: "Convergence"
+    year: 2014
+    doi: 10.4169/convergence20140601
+  - type: report
+    title: "The Probabilities of Wibold's Ludus regularis: A Comment on Cardoso (2023)"
+    authors:
+      - family-names: Kuhn
+        given-names: J. G.
+    year: 2026
+    notes: "Forschungsnotiz, docs/paper.md"

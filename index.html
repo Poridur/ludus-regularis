@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ludus regularis">
+  <meta name="theme-color" content="#1f130c">
+  <title>Ludus regularis – Wibolds Tugendspiel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hud">
+    <button id="btn-menu" class="icon-btn" aria-label="Menü" data-i18n-aria="menu">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+    <div class="title">
+      <div class="title-main">Ludus regularis</div>
+      <div class="title-sub" id="status" data-i18n="subtitle">Wibolds Tugendspiel</div>
+    </div>
+    <button id="btn-new" class="icon-btn" aria-label="Neues Spiel" data-i18n-aria="newGame">
+      <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/></svg><span class="btn-label" data-i18n="newGame">Neues Spiel</span>
+    </button>
+  </header>
+
+  <div class="play">
+    <main id="stage"><canvas id="ring"></canvas><canvas id="fx"></canvas></main>
+    <aside class="bar">
+      <div class="card" id="card">
+        <div class="c-name" id="c-name"></div>
+        <div class="c-sub" id="c-sub"></div>
+        <div class="c-status" id="c-status"></div>
+        <div class="c-note" id="c-note"></div>
+        <div class="c-quiz" id="c-quiz" hidden></div>
+      </div>
+      <div class="reader" id="reader" hidden>
+        <div class="r-word" id="r-word"></div>
+        <div class="r-letters" id="r-letters"></div>
+        <p class="r-msg" id="r-msg"></p>
+        <div class="r-act">
+          <button type="button" id="r-pass" class="ghost-btn" data-i18n="pass">Passen</button>
+          <button type="button" id="r-read" class="roll-btn">Lesen</button>
+        </div>
+      </div>
+      <div id="players" class="players"></div>
+      <div class="roll-row">
+        <button id="btn-skip" class="ghost-btn" hidden data-i18n="next">Weiter</button>
+        <button id="btn-roll" class="roll-btn">Würfeln</button>
+      </div>
+      <p class="roll-hint" id="roll-hint"></p>
+    </aside>
+  </div>
+
+  <dialog id="menu">
+    <form method="dialog">
+      <h2 data-i18n="settings">Einstellungen</h2>
+      <div class="seg small lang-seg" id="lang-seg"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button><button type="button" data-lang="la">Latina</button></div>
+      <label class="check"><input id="sound-toggle" type="checkbox" checked> <span data-i18n="sound">Klang</span></label>
+      <label class="check"><input id="german-toggle" type="checkbox"> <span data-i18n="vernacular">Tugenden auf Deutsch zeigen</span></label>
+      <label class="check"><input id="dice3d-toggle" type="checkbox" checked> <span data-i18n="dice3d">3D-Würfel</span></label>
+      <label class="check"><input id="fast-toggle" type="checkbox"> <span data-i18n="fast">Computer spielt zügig</span></label>
+      <label class="check"><input id="blank-toggle" type="checkbox" checked> <span data-i18n="blanks">Leerwürfe zügig durchlaufen</span></label>
+      <div class="links">
+        <button value="rules" class="small" data-i18n="rulesBtn">Regeln &amp; Geschichte</button>
+        <button value="lexicon" class="small" data-i18n="lexBtn">Die 56 Tugenden</button>
+        <button value="scores" class="small" data-i18n="scoresBtn">Bestenliste</button>
+      </div>
+      <div class="update">
+        <span id="app-version">Version –</span>
+        <button type="button" id="btn-update" class="small" data-i18n="checkUpdates">Nach Updates suchen</button>
+      </div>
+      <p class="hint" id="update-msg"></p>
+      <div class="stats" id="stats"></div>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="setup">
+    <form method="dialog">
+      <h2 data-i18n="setupTitle">Neue Partie</h2>
+      <div class="section" data-i18n="players">Mitspieler</div>
+      <div class="sub-opt first"><span data-i18n="humans">Menschen:</span>
+        <div class="seg small" data-name="humans"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
+      </div>
+      <div class="sub-opt"><span data-i18n="cpus">Computer:</span>
+        <div class="seg small" data-name="cpus"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
+      </div>
+      <p class="hint" id="players-hint"></p>
+      <div id="setup-players"></div>
+
+      <div class="section" data-i18n="modeSec">Spielart</div>
+      <div class="seg" data-name="mode">
+        <button data-v="summe" data-i18n="m_summe">Summe</button><button data-v="augen" data-i18n="m_augen">Augen</button><button data-v="vokal" data-i18n="m_vokal">Vokale</button><button data-v="rad" data-i18n="m_rad">Rad</button>
+      </div>
+      <p class="hint" id="mode-hint"></p>
+      <label class="check" id="opt-read-row"><input id="opt-read" type="checkbox"> <span data-i18n="optRead">Selbst lesen: Vokale und Konsonant antippen</span></label>
+
+      <div class="section" data-i18n="endSec">Ende</div>
+      <div class="seg" data-name="end">
+        <button data-v="sext" data-i18n="e_sext">Feste Würfe</button><button data-v="target" data-i18n="e_target">Zieltugenden</button><button data-v="all" data-i18n="e_all">Alle 56</button>
+      </div>
+      <div class="sub-opt" id="opt-rounds"><span data-i18n="rounds">Würfe je Spieler:</span>
+        <div class="seg small" data-name="rounds"><button data-v="8">8</button><button data-v="12">12</button><button data-v="20">20</button><button data-v="30">30</button></div>
+      </div>
+      <div class="sub-opt" id="opt-target"><span data-i18n="target">Wer zuerst so viele hat:</span>
+        <div class="seg small" data-name="target"><button data-v="10">10</button><button data-v="15">15</button><button data-v="29">29</button></div>
+      </div>
+      <p class="hint" id="end-hint"></p>
+
+      <div class="section" data-i18n="scoringSec">Wertung</div>
+      <div class="seg" data-name="scoring">
+        <button data-v="count" data-i18n="s_count">Anzahl</button><button data-v="points" data-i18n="s_points">Punkte &amp; Bünde</button>
+      </div>
+      <div class="sub-opt" id="opt-unions"><span data-i18n="unions">Bünde:</span>
+        <div class="seg small wide" data-name="unions"><button data-v="all21" data-i18n="u_all21">alle mit 21</button><button data-v="cardoso">Cardoso</button></div>
+      </div>
+      <p class="hint" id="scoring-hint"></p>
+
+      <div class="section" data-i18n="modernSec">Moderne Ergänzungen</div>
+      <label class="check"><input id="opt-reroll" type="checkbox"> <span data-i18n="optReroll">Nachwurf: einmal pro Zug einen Würfel neu werfen</span></label>
+      <label class="check"><input id="opt-wreaths" type="checkbox"> <span data-i18n="optWreaths">Kränze: Bonus für vollständige Tugendreihen</span></label>
+      <label class="check"><input id="opt-learn" type="checkbox"> <span data-i18n="optLearn">Lese-Rätsel: Lösung zeigen und Bedeutung erraten</span></label>
+      <label class="check"><input id="opt-talk" type="checkbox"> <span data-i18n="optTalk">Gesprächsfragen zu gewonnenen Tugenden</span></label>
+
+      <div class="actions">
+        <button value="cancel" class="ghost" data-i18n="cancel">Abbrechen</button>
+        <button value="start" data-i18n="play">Spielen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="over">
+    <form method="dialog">
+      <h2 id="over-title" data-i18n="overTitle">Partie beendet</h2>
+      <ol id="over-list" class="rank-list"></ol>
+      <p class="words" id="over-words"></p>
+      <div class="practice" id="over-practice"></div>
+      <p class="quote"><span data-i18n="quote">„Gewinnst du, so bleibe ohne Hochmut; verlierst du, ohne Scham.“</span><br><span data-i18n="quoteBy">Wibold von Cambrai</span></p>
+      <div class="actions">
+        <button value="close" class="ghost" data-i18n="viewBoard">Brett ansehen</button>
+        <button value="again" data-i18n="again">Noch einmal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="virtue">
+    <form method="dialog">
+      <h2 id="v-name"></h2>
+      <div class="v-de" id="v-de"></div>
+      <p class="v-note" id="v-note"></p>
+      <dl class="facts" id="v-facts"></dl>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="player">
+    <form method="dialog">
+      <h2 id="p-name"></h2>
+      <div class="p-sum" id="p-sum"></div>
+      <ul class="p-list" id="p-list"></ul>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="lexicon">
+    <form method="dialog">
+      <h2 data-i18n="lexTitle">Die 56 Tugenden</h2>
+      <p class="hint" data-i18n="lexHint">Nach Wibolds Rundbrett. Römische Zahlen: der Wurf, dahinter die Punkte. Antippen für mehr.</p>
+      <ul class="lex" id="lex-list"></ul>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="rules">
+    <form method="dialog">
+      <h2 data-i18n="rulesTitle">Regeln &amp; Geschichte</h2>
+      <div class="prose" id="rules-prose">
+        <p><b>Wibold</b>, Kleriker und später (wohl 971/972) Bischof von Cambrai, sah seine Mitbrüder würfeln – das Kirchenrecht verbot es ihnen. Statt nur zu verbieten, erfand er ein Würfelspiel, bei dem man <i>Tugenden</i> gewinnt: den <i>Ludus regularis</i>. Überliefert ist es in den Taten der Bischöfe von Cambrai (11. Jh.); 1615 druckte Georg Colvener es mit Spielbrettern nach.</p>
+        <h3>Grundregel</h3>
+        <p>Drei Würfel ergeben 56 verschiedene Würfe, jeder gehört zu einer Tugend. Gespielt wird reihum. Ist eine Tugend schon vergeben, geht der Wurf leer aus – niemand kann sie im selben Spiel noch einmal beanspruchen.</p>
+        <h3>Spielarten</h3>
+        <p><b>Summe</b> (Wibolds kurze Art): Man wirft nur die drei Würfel und zählt die Augen zusammen. Man erhält <i>alle</i> noch freien Tugenden dieser Summe – bis zu sechs auf einmal. Wibold nennt das „vielleicht für manche wirksamer und angenehmer“.</p>
+        <p><b>Vokale</b> (Wibolds volle Regel): Die Würfel tragen statt Augen Vokale (A E I O V), dazu kommt eine vierseitige Pyramide mit Konsonanten; sie wird auf der Seite gelesen, auf der sie liegt. Die Tugend erhält, wer ihre Vokale aus den Würfeln zusammensetzen kann und auf der Pyramide einen ihrer Konsonanten findet – „wenn wir es vermögen“. Mit <i>Selbst lesen</i> suchst du die Buchstaben selbst. <i>Karitas</i> (I·I·I) fehlt ein zweites A: Passt der Konsonant, werden die Würfel noch einmal geworfen. Das ist der einzige zweite Wurf, den Wibold erlaubt. Wie viele Würfel neu fallen, sagt er nicht; Colvener erwägt 1615 zwei Lesarten. Hier fallen alle drei neu, und ein A genügt.</p>
+        <p><b>Augen</b>: Wibolds Tafel mit gewöhnlichen Würfeln – jeder der 56 Würfe ist eine Tugend, ohne Buchstaben.</p>
+        <p><b>Rad</b>: Colveners Rundbrett von 1615 mit Zeiger. Jede Tugend ist gleich wahrscheinlich.</p>
+        <h3>Ende</h3>
+        <p>Wibold lässt spielen, bis alle Tugenden verteilt sind. Danach sollen die Gewinner die anderen „bis zur sechsten Stunde“ (Mittag) als ihre Schüler ermahnen, die fehlenden Tugenden durch gute Sitten zu erwerben. Colvener schlug kürzere Ziele vor: wer zuerst 10 oder 15 hat, oder die Mehrheit von 29. Die feste Wurfzahl ist eine moderne Ergänzung.</p>
+        <h3>Wertung</h3>
+        <p><b>Anzahl</b> (nach Wibold): Wer auch nur eine Tugend mehr hat, gewinnt. <i>Karitas</i>, die „zweifache“, zählt für zwei, wenn es nötig ist: Sie entscheidet den Gleichstand. Ist es dann noch gleich, sollen beide „in der Liebe eins sein und sich Brüder nennen“. Die Sieger nennen die anderen Schüler und mahnen sie, die fehlenden Tugenden durch gute Sitten zu erwerben; die anderen nennen sie Meister.</p>
+        <p><b>Punkte &amp; Bünde</b> (spätere Deutung): Jede Tugend zählt ihre Augensumme. Wibold ordnet die Summen paarweise (3 und 18, 4 und 17 … 10 und 11, je 21) und deutet die Zahlen geistlich. Daraus machte Carla Cardoso 2023 eine Wertung: Zwei Tugenden mit der Summe 21 bilden einen Bund und zählen das Doppelte des höheren Werts, <i>Karitas</i> doppelt. Nach Wibolds Ordnung (und Cardosos eigenem Beispiel) passt jede Tugend der Summe s zu jeder der Summe 21−s; ihre Tabelle stellt dagegen 28 Paare zeilenweise nebeneinander.</p>
+        <h3>Wie wahrscheinlich?</h3>
+        <p>Nach Wibolds voller Regel lässt ein Wurf aus drei Würfeln und Pyramide in 48,6&nbsp;% der Fälle eine Tugend lesen. Am seltensten ist <i>Karitas</i> mit 0,33&nbsp;%, weil sie den zweiten Wurf braucht. Mit der kurzen Art (Summe) sind im Mittel rund 338 Würfe nötig, bis alle 56 Tugenden vergeben sind. Alle Werte sind exakt nachgerechnet; sie stimmen mit Pulskamp/Otero (2014) bis auf zwei Lesarten überein und weichen von Cardosos Tabelle (2023) in 21 Fällen ab, meist um die Hälfte.</p>
+        <h3>Moderne Ergänzungen</h3>
+        <p><b>Nachwurf:</b> Geht ein Wurf leer aus, darfst du einmal einen Würfel (oder die Pyramide) neu werfen. Wibold verbietet das ausdrücklich – hier ist es ein Angebot für mehr Entscheidungen.</p>
+        <p><b>Kränze:</b> Bonus für vollständige biblische Reihen: Göttliche Tugenden (+10), Kardinaltugenden (+10), Gaben des Geistes (+15), Früchte des Geistes nach Gal 5 (+30).</p>
+        <p><b>Lese-Rätsel:</b> Nach dem Passen zeigt das Spiel die richtigen Buchstaben; nach jeder gewonnenen Tugend darfst du ihre Bedeutung erraten.</p>
+        <p><b>Gesprächsfragen:</b> Zu jeder gewonnenen Tugend eine offene Frage – gedacht für Gruppen, Unterricht und Familie. Am Ende bekommt jeder Mensch am Tisch seine Frage.</p>
+        <h3>Wozu?</h3>
+        <p>„Gewinnst du, so bleibe ohne Hochmut; verlierst du, ohne Scham.“ Gespielt wird nicht um Geld. Das Spiel soll die Namen der Tugenden ins Gedächtnis legen – erworben werden sie durch das Leben.</p>
+        <p class="src">Quellen: Gesta episcoporum Cameracensium I 89, hg. L. C. Bethmann, MGH SS 7 (1846), S. 433–437; G. Colvener, Chronicon Cameracense et Atrebatense (Douai 1615), I 88 mit Anmerkungen; R. J. Pulskamp, D. E. Otero, „Wibold's Ludus Regularis, a 10th Century Board Game“, MAA Convergence (2014); C. Cardoso, „Ludus Regularis: The Clergy Game“, Board Game Studies Journal 17 (2023), S. 47–92; J. G. Kuhn, „The Probabilities of Wibold's Ludus regularis: A Comment on Cardoso (2023)“, Forschungsnotiz (2026), github.com/Poridur/ludus-regularis. I und V am Wortanfang vor Vokal gelten als Konsonant (so auch Pulskamp/Otero bei Iustitia).</p>
+        <p class="src">© 2026 J. G. Kuhn. Programm unter GPL-3.0, Texte zusätzlich unter CC BY-SA 4.0.</p>
+      </div>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="scores">
+    <form method="dialog">
+      <h2 data-i18n="scoresTitle">Bestenliste</h2>
+      <p class="hint" id="scores-key"></p>
+      <ol id="score-list" class="score-list"></ol>
+      <p class="hint" data-i18n="scoresHint">Gezählt werden Partien allein, getrennt nach Spielart, Würfen und Wertung.</p>
+      <div class="actions"><button value="close" data-i18n="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2 data-i18n="confirmTitle">Neue Partie?</h2>
+      <p class="hint" data-i18n="confirmHint">Die laufende Partie geht verloren.</p>
+      <div class="actions">
+        <button value="cancel" class="ghost" data-i18n="cancel">Abbrechen</button>
+        <button value="ok" data-i18n="next">Weiter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

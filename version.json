@@ -1,0 +1,27 @@
+{
+  "version": "0.7.3",
+  "files": [
+    "./",
+    "index.html",
+    "styles.css",
+    "src/main.js",
+    "src/compat.js",
+    "src/logic.js",
+    "src/virtues.js",
+    "src/render.js",
+    "src/dice3d.js",
+    "src/dicephys.js",
+    "src/sound.js",
+    "src/i18n.js",
+    "src/virtues-i18n.js",
+    "src/rules-i18n.js",
+    "manifest.webmanifest",
+    "version.json",
+    "icons/icon-152.png",
+    "icons/icon-167.png",
+    "icons/icon-180.png",
+    "icons/icon-192.png",
+    "icons/icon-512.png",
+    "icons/icon-maskable-512.png"
+  ]
+}
