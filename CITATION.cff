@@ -6,8 +6,8 @@ authors:
   - given-names: J. G.
     family-names: Kuhn
     alias: Poridur
-version: 0.7.3
-date-released: 2026-12-30
+version: 0.7.4
+date-released: 2027-01-02
 license: GPL-3.0-or-later
 keywords:
   - Ludus regularis

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VIRTUES, WREATHS, KARITAS, BY_SUM } from '../src/virtues.js';
 import {
-  dieFace, virtueForDice, missingVowels, consonantFits, judge, tally, newGame, throwDice, reroll, canReroll,
+  vowelSlots, TETRA, dieFace, virtueForDice, missingVowels, consonantFits, judge, tally, newGame, throwDice, reroll, canReroll,
   endTurn, ranking, bestReroll, makeRoll, rerollPart, wordVowels, claimRead, passRead, isBlank, rerollPreview,
 } from '../src/logic.js';
 
@@ -204,4 +204,90 @@ test('Nachwurf-Vorschau zählt treffende Ergebnisse und erreichbare Tugenden', (
   assert.equal(p.of, 6);
   assert.equal(p.virtues.length, 5);
   assert.equal(rerollPreview(g, 1).hits, 0); // die 6 bleibt liegen
+});
+
+test('Leerwurf und Nachwurf wechseln weder Spieler noch Wurfzahl', () => {
+  for (const mode of ['summe', 'augen', 'vokal', 'rad']) {
+    for (const rerollOn of [false, true]) {
+      const g = two(mode, { rounds: 2, read: false, reroll: rerollOn });
+      // Eine Eins auf allen Würfeln, bei Karitas mit passender Pyramide.
+      const werfen = () => throwDice(g, seq(0, 0, 0, side(1), 0, 0, 0));
+      assert.ok(werfen().ok, mode);
+      endTurn(g);
+      for (let zug = 1; zug < 4; zug++) {
+        assert.equal(g.turn, zug % 2);
+        assert.equal(werfen().ok, false);
+        assert.equal(canReroll(g), rerollOn);
+        assert.equal(isBlank(g), !rerollOn);
+        if (rerollOn) reroll(g, 0, () => 0);
+        assert.equal(isBlank(g), true);
+        assert.equal(canReroll(g), false);
+        assert.equal(g.turn, zug % 2);
+        assert.deepEqual(g.players.map((p) => p.throws), [1 + Math.floor(zug / 2), Math.ceil(zug / 2)]);
+        assert.equal(g.over, false);
+        endTurn(g);
+        assert.equal(g.over, zug === 3);
+      }
+    }
+  }
+});
+
+test('Ziel und letzte freie Tugend beenden die Partie auch beim Nachwurf', () => {
+  for (const end of ['target', 'all']) {
+    const g = two('rad', { end, target: 1 });
+    const n = end === 'all' ? 55 : 1;
+    for (let i = 0; i < n; i++) {
+      g.owner[i] = 1;
+      g.players[1].owned.push(i);
+    }
+    if (end === 'target') g.setup.target = 2;
+    throwDice(g, () => 0);
+    assert.ok(canReroll(g));
+    reroll(g, 0, () => 0.999);
+    if (end === 'target') {
+      assert.equal(g.over, false);
+      endTurn(g);
+      throwDice(g, () => 0);
+      reroll(g, 0, () => 0.5);
+    }
+    assert.ok(g.over);
+    assert.equal(canReroll(g), false);
+    const k = g.turn;
+    endTurn(g);
+    assert.equal(g.turn, k);
+    assert.equal(g.players[k].throws, 1);
+  }
+});
+
+test('Iudicium braucht zwei U und zwei I auf verschiedenen Buchstabenplätzen', () => {
+  assert.deepEqual(vowelSlots('Iudicium').map((x) => x.at), [1, 3, 5, 6]);
+  assert.deepEqual(wordVowels('Iudicium'), ['u', 'i', 'i', 'u']);
+  const fehlt = (wurf) => missingVowels('Iudicium', wurf.flatMap((p, d) => dieFace(d, p)));
+  assert.deepEqual(fehlt([3, 4, 4]), ['i']);
+  assert.deepEqual(fehlt([4, 3, 4]), ['i']);
+  assert.deepEqual(fehlt([4, 4, 3]), []);
+});
+
+test('Selbst lesen: Buchstabenplätze aller 864 Würfe und alle 56 Tugenden', () => {
+  const faces = ['a ei oua eiou aeiou aeioua', 'e io uae ioua eioua eiouae', 'i ou aei ouae iouae iouaei'].map((s) => s.split(' '));
+  const ok = new Set();
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let c = 1; c <= 6; c++) for (let t = 0; t < 4; t++) {
+    const g = newGame({ mode: 'vokal', read: true });
+    const r = throwDice(g, seq(pip(a), pip(b), pip(c), side(t), 0, 0, 0));
+    const v = VIRTUES[r.v], word = v.la.toLowerCase();
+    assert.deepEqual([a, b, c].sort(), v.dice);
+    const cons = TETRA[t].some((x) => word.includes(x));
+    if (r.v === KARITAS) {
+      assert.equal(r.ok, cons);
+      assert.ok(!r.pending);
+    } else {
+      const pool = faces[0][a - 1] + faces[1][b - 1] + faces[2][c - 1];
+      const vowels = word.replace(/^[iv](?=[aeiou])/, '').replaceAll('v', 'u').replace(/[^aeiou]/g, '');
+      const fits = [...vowels].every((x) => pool.split(x).length >= vowels.split(x).length);
+      assert.equal(r.pending, true);
+      assert.equal(claimRead(g), cons && fits, v.la);
+    }
+    if (r.ok) ok.add(v.i);
+  }
+  assert.equal(ok.size, 56);
 });

@@ -26,9 +26,11 @@ function load() {
   if (['summe', 'augen', 'vokal', 'rad'].indexOf(setup.mode) < 0) setup.mode = DEFAULT_SETUP.mode;
   const game = s.game && Array.isArray(s.game.owner) && s.game.owner.length === 56 && s.game.v === 2 ? s.game : null;
   return {
-    settings: Object.assign({ sound: true, german: false, fast: false, blanks: true, lang: null, dice3d: true }, s.settings),
+    settings: Object.assign({ sound: true, german: false, fast: false, blanks: true, watch: false, lang: null, dice3d: true }, s.settings),
     setup,
     game,
+    phase: s.phase,
+    blankRun: s.blankRun || 0,
     shown: game ? s.shown || null : null,
     scores: s.scores || {},
     games: s.games || 0,
@@ -38,7 +40,7 @@ function load() {
 }
 const state = load();
 const save = () => {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* voll oder privat: weiterspielen */ }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, phase, blankRun })); } catch (e) { /* voll oder privat: weiterspielen */ }
 };
 const sound = new Sound(() => state.settings.sound);
 // Dialoge immer oben öffnen (der Fokus springt sonst auf den unteren Knopf und scrollt dorthin)
@@ -66,7 +68,7 @@ const youNames = ['Du', 'You', 'Tu'];
 const game = () => state.game;
 
 // shown: was in der Mitte und auf der Karte zu sehen ist (letzter Wurf, auch nach Zugende)
-// phase: roll (Mensch darf würfeln) · cpu · rolling · decide (Nachwurf möglich) · read (selbst lesen) · over
+// phase: roll (Mensch darf würfeln) · cpu · rolling · decide (Nachwurf möglich) · read (selbst lesen) · watch (Computerwurf ansehen) · over
 let phase = 'roll';
 let rolling = null;  // laufende Wurfanimation
 let needle = null;   // Zeiger-Animation beim Rad
@@ -74,7 +76,7 @@ let anims = [];
 let particles = [];
 let timers = [];
 let rafPending = false;
-let blankRun = 0;    // Leerwürfe in Folge (zügiger Durchlauf)
+let blankRun = state.blankRun;    // Leerwürfe in Folge (zügiger Durchlauf)
 let blockedUntil = 0, rollLabel = '', previewAt = 0;
 const TAP_GUARD = 650; // ms: ein versehentlicher zweiter Tipp löst nichts Neues aus
 let lastRank = 0;
@@ -317,7 +319,6 @@ function updateCard() {
     $s.textContent = `${vernacular() ? v.la : vMean(v)} · ${diceLabel(v)} · ${v.pts}`;
   }
   if (phase === 'quiz') {
-    $no.textContent = '';
     // Bedeutung nicht verraten, solange gefragt wird
     $n.textContent = r.won.map((i) => VIRTUES[i].la).join(', ');
     $s.textContent = r.sum ? t('sum', r.sum) : '';
@@ -332,7 +333,7 @@ function updateCard() {
     note = t('karitas2', k2, karitasHit(sh.roll.karitas2));
   }
   if (r.reason === 'passed') note = readSolution(r.v, sh.roll);
-  $no.textContent = note;
+  $no.textContent = phase === 'quiz' ? '' : note;
   if (r.reason === 'passed') $no.className = 'c-note c-hint';
   // Gesprächsfrage zur gewonnenen Tugend (nur für Menschen)
   if (r.ok && g.setup.talk && !g.players[sh.k].cpu && r.won.length && phase !== 'quiz') {
@@ -416,8 +417,9 @@ function celebrate(sh) {
 
 // ---------- Zugablauf ----------
 const fastRun = () => state.settings.blanks && blankRun > 0;
-// Menschen würfeln nur von selbst weiter, wenn niemand das Gerät weitergeben muss
-const autoHuman = () => fastRun() && game().players.filter((p) => !p.cpu).length === 1;
+// Menschen würfeln nur im Spiel allein von selbst weiter. Mit Computern oder anderen Menschen wirft jeder selbst,
+// auch wenn der Zug davor ein Leerwurf war (sonst würde der eigene Zug scheinbar übersprungen).
+const autoHuman = () => fastRun() && game().players.length === 1;
 const cpuDelay = () => (fastRun() ? 120 : state.settings.fast ? 350 : 800);
 const pauseDelay = () => (fastRun() ? 250 : state.settings.fast ? 650 : 1400);
 
@@ -452,7 +454,7 @@ function animateRoll(parts) {
     if (fast) sound.tick();
     else if (thrown) sound.knocks(thrown.hits);
     else sound.rattle(state.settings.fast ? 5 : 8);
-    later(() => { rolling = null; if (!fast && !thrown) sound.land(); onRolled(); }, dur);
+    later(() => { rolling = null; if (!fast && !thrown) sound.land(); showAutomaticReading(); }, dur);
   }
   updateCard();
   requestDraw();
@@ -489,15 +491,31 @@ function doReroll(part) {
   animateRoll([part]);
 }
 
+// Beim automatischen Lesen kurz dieselbe Zuordnung wie in der Lösung zeigen.
+function showAutomaticReading() {
+  const g = game(), r = g.result;
+  if (g.setup.mode !== 'vokal' || g.setup.read || g.players[g.turn].cpu || r.v === KARITAS
+      || (!r.ok && r.reason !== 'vowels' && r.reason !== 'consonant')) return onRolled();
+  startReading();
+  markReading();
+  $reader.classList.add('auto');
+  $reader.hidden = false;
+  later(() => { reading = null; onRolled(); }, state.settings.fast ? 1000 : 2000);
+}
+
 function onRolled() {
   const g = game(), sh = state.shown;
   sh.revealed = true;
   const r = sh.result;
   if (isBlank(g)) blankRun++;
   else blankRun = 0;
-  if (r.ok) celebrate(sh);
-  else if (!r.pending && !fastRun()) sound.miss();
-  save();
+  // Beim Laden während des Wurfs ist das Brett noch nicht vermessen.
+  if (L) {
+    if (r.ok) celebrate(sh);
+    else if (!r.pending && !fastRun()) sound.miss();
+  }
+  // Auf Wunsch hält das Spiel nach jedem Computerwurf an, bis man ihn angesehen hat.
+  if (g.players[sh.k].cpu && state.settings.watch && g.players.some((p) => !p.cpu)) { phase = 'watch'; updateUI(); return; }
   continueAfterGain();
   updateUI();
 }
@@ -509,16 +527,20 @@ function continueAfterGain(stage) {
   // bei mehreren Gewinnen (Summe) eine davon für Quiz und Frage
   if (human && sh.focus === undefined) sh.focus = r.won[Math.floor(Math.random() * r.won.length)];
   if (human && !stage && g.setup.learn) return startQuiz(sh.focus);
-  if (human && (stage || 0) < 2 && g.setup.talk) { phase = 'talk'; updateUI(); return; }
+  if (human && (stage || 0) < 2 && g.setup.talk) { sh.talkPending = false; phase = 'talk'; updateUI(); return; }
   afterResult();
 }
 function startQuiz(i) {
   phase = 'quiz';
   const g = game(), k = g.turn, v = VIRTUES[i];
-  const others = VIRTUES.filter((x) => x.i !== i && vMean(x) !== vMean(v));
-  const pick = [];
-  while (pick.length < 2) { const o = others[Math.floor(Math.random() * others.length)]; if (pick.indexOf(o) < 0) pick.push(o); }
-  const opts = pick.concat(v).sort(() => Math.random() - 0.5);
+  const sh = state.shown;
+  if (!sh.options) {
+    const others = VIRTUES.filter((x) => x.i !== i && vMean(x) !== vMean(v));
+    const pick = [];
+    while (pick.length < 2) { const o = others[Math.floor(Math.random() * others.length)]; if (pick.indexOf(o) < 0) pick.push(o); }
+    sh.options = pick.concat(v).sort(() => Math.random() - 0.5).map((o) => o.i);
+  }
+  const opts = sh.options.map((j) => VIRTUES[j]);
   const box = $('c-quiz');
   box.innerHTML = '';
   const q = document.createElement('div'); q.className = 'q'; q.textContent = game().result.won.length > 1 ? t('quizMany', v.la) : t('quizOne', v.la);
@@ -538,6 +560,7 @@ function startQuiz(i) {
         if (x.textContent === vMean(v)) x.className = 'right'; else if (x === b) x.className = 'wrong';
       });
       phase = 'cpu';
+      sh.talkPending = g.setup.talk;
       save();
       later(() => { box.hidden = true; continueAfterGain(1); updateUI(); }, ok ? 700 : 1400);
     });
@@ -548,7 +571,7 @@ function startQuiz(i) {
 
 function afterResult() {
   const g = game();
-  if (g.over) return later(toOver, pauseDelay());
+  if (g.over) { phase = 'cpu'; return later(toOver, pauseDelay()); }
   const r = g.result;
   if (r.pending) { phase = 'read'; startReading(); updateUI(); return; }
   if (canReroll(g)) {
@@ -571,8 +594,8 @@ function finishTurn(fromResult) {
   const g = game();
   preview = null;
   endTurn(g);
+  if (g.over) { phase = 'cpu'; updateUI(); return later(toOver, pauseDelay()); }
   save();
-  if (g.over) return later(toOver, pauseDelay());
   const next = g.players[g.turn];
   if (next.cpu || autoHuman()) startTurn(fromResult === true ? Math.max(0, pauseDelay() - cpuDelay()) : 0);
   else {
@@ -601,6 +624,7 @@ let reading = null;
 const $reader = $('reader'), $card = $('card');
 
 function startReading() {
+  $reader.classList.remove('auto');
   const sh = state.shown, word = VIRTUES[sh.result.v].la;
   reading = { word, slots: vowelSlots(word).map((s) => ({ at: s.at, v: s.v, by: null })), cons: null, letters: [] };
   const box = $('r-letters');
@@ -622,6 +646,10 @@ function startReading() {
     });
     box.appendChild(grp);
   }
+  if (sh.selection) {
+    reading.cons = sh.selection.cons;
+    reading.slots.forEach((slot, i) => { slot.by = sh.selection.by[i]; });
+  }
   $('r-msg').textContent = '';
   $('r-pass').hidden = false;
   $('r-read').textContent = t('read');
@@ -641,6 +669,8 @@ function pickLetter(id, isCons, ch, btn) {
     const free = reading.slots.find((s) => s.v === ch && !s.by);
     if (free) free.by = id; else return shake(btn);
   }
+  state.shown.selection = { cons: reading.cons, by: reading.slots.map((s) => s.by) };
+  save();
   sound.tick();
   renderWord();
 }
@@ -700,22 +730,34 @@ $('r-pass').addEventListener('click', () => {
 
 // Lese-Rätsel: nach dem Passen die richtigen Buchstaben zeigen (oder bestätigen, dass nichts ging)
 function showSolution() {
-  const r = game().result;
   phase = 'solution';
-  const used = [];
-  for (const slot of reading.slots) {
-    const l = reading.letters.find((x) => x.id[0] !== '3' && used.indexOf(x) < 0 && x.ch === slot.v);
-    if (l) used.push(l);
-  }
-  const c = reading.letters.find((x) => x.id[0] === '3' && reading.word.toLowerCase().indexOf(x.ch) >= 0);
-  if (c) used.push(c);
-  for (const l of reading.letters) { l.b.classList.remove('used'); l.b.classList.toggle('sol', r.readable && used.indexOf(l) >= 0); }
-  $('r-msg').textContent = r.readable ? t('solReadable')
-    : r.reason === 'vowels' ? t('solVowels', r.missing.join(', ')) : t('solCons');
+  markReading();
   $('r-pass').hidden = true;
   $('r-read').disabled = false;
   $('r-read').textContent = t('next');
   updateUI();
+}
+
+function markReading() {
+  const r = game().result;
+  const readable = r.ok || r.readable;
+  const used = [];
+  for (const slot of reading.slots) {
+    const l = reading.letters.find((x) => x.id[0] !== '3' && used.indexOf(x) < 0 && x.ch === slot.v);
+    slot.by = l ? l.id : null;
+    if (l) used.push(l);
+  }
+  const c = reading.letters.find((x) => x.id[0] === '3' && reading.word.toLowerCase().indexOf(x.ch) >= 0);
+  reading.cons = c ? c.id : null;
+  renderWord();
+  if (c) used.push(c);
+  for (const l of reading.letters) { l.b.disabled = true; l.b.classList.toggle('sol', used.includes(l)); }
+  if (!game().setup.read) {
+    $('r-msg').textContent = r.ok ? t('autoRead') : statusText(state.shown);
+    return;
+  }
+  $('r-msg').textContent = readable ? t('solReadable')
+    : r.reason === 'vowels' ? t('solVowels', r.missing.join(', ')) : t('solCons');
 }
 
 // ---------- Oberfläche ----------
@@ -724,10 +766,15 @@ const $roll = $('btn-roll'), $skip = $('btn-skip'), $hint = $('roll-hint'), $sta
 function updateUI() {
   const g = game();
   if (!g) return;
+  // Auch Pausen vor dem Enddialog gehören noch zum laufenden Wurf.
+  if (g.result && phase !== 'rolling') {
+    state.shown.part = preview ? preview.part : null;
+    save();
+  }
   const s = g.setup, cur = g.players[g.turn];
   const owned = g.owner.filter((o) => o >= 0).length;
   let endTxt;
-  if (s.end === 'sext') endTxt = t('throwOf', Math.min(s.rounds, Math.max(1, cur.throws + (phase === 'roll' || phase === 'cpu' ? 1 : 0))), s.rounds);
+  if (s.end === 'sext') endTxt = t('throwOf', Math.min(s.rounds, Math.max(1, cur.throws + (g.result ? 0 : 1))), s.rounds);
   else if (s.end === 'target') endTxt = t('targetN', s.target);
   else endTxt = t('takenN', owned);
   $status.textContent = `${MODE_NAME[s.mode]} · ${endTxt}`;
@@ -748,7 +795,7 @@ function updateUI() {
   });
   // Lesen ersetzt Karte und Würfelknopf
   const isReading = phase === 'read' || phase === 'solution';
-  $reader.hidden = !isReading;
+  $reader.hidden = !isReading && !(phase === 'rolling' && reading);
   $card.hidden = isReading;
   $roll.parentNode.style.display = isReading ? 'none' : '';
   // Knöpfe
@@ -758,6 +805,7 @@ function updateUI() {
   let hint = '';
   if (phase === 'over') { $roll.textContent = t('again'); hint = t('overHint'); }
   else if (phase === 'talk') { $roll.textContent = t('next'); hint = t('talkHint'); }
+  else if (phase === 'watch') { $roll.textContent = t('next'); hint = t('watchHint', g.players[state.shown.k].name); }
   else if (phase === 'decide') {
     if (rad) { $roll.textContent = t('spinAgain'); $skip.hidden = false; hint = t('spinAgainHint'); }
     else if (preview) { $roll.textContent = t('throwPartAgain', PART_NAME[preview.part]); $skip.hidden = false; hint = t('otherDie'); }
@@ -796,13 +844,14 @@ $roll.addEventListener('click', () => {
   if (performance.now() < blockedUntil) return;
   if (phase === 'over') return restartSame();
   if (phase === 'talk') { phase = 'cpu'; afterResult(); return updateUI(); }
+  if (phase === 'watch') { phase = 'cpu'; continueAfterGain(); return updateUI(); }
   if (phase === 'decide') {
     if (game().setup.mode === 'rad') return doReroll(0);
     if (preview) return doReroll(preview.part);
     phase = 'cpu';
     return finishTurn(false);
   }
-  doRoll();
+  if (phase === 'roll') doRoll();
 });
 $skip.addEventListener('click', () => { if (performance.now() < blockedUntil) return; if (phase === 'decide') { phase = 'cpu'; finishTurn(false); } });
 
@@ -1127,6 +1176,7 @@ $('btn-menu').addEventListener('click', () => {
   $('german-toggle').checked = state.settings.german;
   $('fast-toggle').checked = state.settings.fast;
   $('blank-toggle').checked = state.settings.blanks;
+  $('watch-toggle').checked = state.settings.watch;
   $('dice3d-toggle').checked = state.settings.dice3d;
   $('dice3d-toggle').parentNode.hidden = !d3;
   updater.refreshVersion();
@@ -1139,6 +1189,7 @@ $('sound-toggle').addEventListener('change', (e) => { state.settings.sound = e.t
 $('german-toggle').addEventListener('change', (e) => { state.settings.german = e.target.checked; ringDirty = true; save(); updateUI(); });
 $('fast-toggle').addEventListener('change', (e) => { state.settings.fast = e.target.checked; save(); });
 $('blank-toggle').addEventListener('change', (e) => { state.settings.blanks = e.target.checked; save(); });
+$('watch-toggle').addEventListener('change', (e) => { state.settings.watch = e.target.checked; save(); });
 $('dice3d-toggle').addEventListener('change', (e) => { state.settings.dice3d = e.target.checked; save(); requestDraw(); });
 $menu.addEventListener('close', () => {
   const v = $menu.returnValue;
@@ -1236,17 +1287,31 @@ Array.prototype.forEach.call(document.querySelectorAll('#lang-seg button'), (b) 
 function resume() {
   if (!state.game) { startGame(state.setup); return; }
   const g = game();
-  if (state.shown) {
-    state.shown.revealed = true;
-    // nach dem Laden sind shown.result und game.result getrennte Objekte: wieder verbinden
-    if (g.result) { state.shown.result = g.result; state.shown.roll = g.roll; }
+  const sh = state.shown;
+  if (sh && g.result) {
+    // JSON trennt die gemeinsamen Objekte von Anzeige und Partie.
+    sh.result = g.result;
+    sh.roll = g.roll;
+    if (!sh.revealed) return onRolled();
+    phase = state.phase || 'cpu';
+    if (phase === 'watch' || phase === 'talk') return updateUI();
+    if (phase === 'quiz') { startQuiz(sh.focus); return updateUI(); }
+    if (phase === 'solution') { startReading(); return showSolution(); }
+    if (phase === 'decide' && sh.part != null) {
+      preview = rerollPreview(g, sh.part);
+      return updateUI();
+    }
+    if (sh.talkPending && phase === 'cpu') {
+      continueAfterGain(1);
+      return updateUI();
+    }
   }
   if (g.over) {
     if (g.counted) { phase = 'over'; updateUI(); } else { phase = 'cpu'; toOver(); }
     return;
   }
   if (g.result) {
-    if (state.shown) afterResult();
+    if (state.shown) { afterResult(); updateUI(); }
     else finishTurn();
     return;
   }

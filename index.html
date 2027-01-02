@@ -32,15 +32,7 @@
   </header>
 
   <div class="play">
-    <main id="stage"><canvas id="ring"></canvas><canvas id="fx"></canvas></main>
-    <aside class="bar">
-      <div class="card" id="card">
-        <div class="c-name" id="c-name"></div>
-        <div class="c-sub" id="c-sub"></div>
-        <div class="c-status" id="c-status"></div>
-        <div class="c-note" id="c-note"></div>
-        <div class="c-quiz" id="c-quiz" hidden></div>
-      </div>
+    <main id="stage"><canvas id="ring"></canvas><canvas id="fx"></canvas>
       <div class="reader" id="reader" hidden>
         <div class="r-word" id="r-word"></div>
         <div class="r-letters" id="r-letters"></div>
@@ -49,6 +41,15 @@
           <button type="button" id="r-pass" class="ghost-btn" data-i18n="pass">Passen</button>
           <button type="button" id="r-read" class="roll-btn">Lesen</button>
         </div>
+      </div>
+    </main>
+    <aside class="bar">
+      <div class="card" id="card">
+        <div class="c-name" id="c-name"></div>
+        <div class="c-sub" id="c-sub"></div>
+        <div class="c-status" id="c-status"></div>
+        <div class="c-note" id="c-note"></div>
+        <div class="c-quiz" id="c-quiz" hidden></div>
       </div>
       <div id="players" class="players"></div>
       <div class="roll-row">
@@ -68,6 +69,7 @@
       <label class="check"><input id="dice3d-toggle" type="checkbox" checked> <span data-i18n="dice3d">3D-Würfel</span></label>
       <label class="check"><input id="fast-toggle" type="checkbox"> <span data-i18n="fast">Computer spielt zügig</span></label>
       <label class="check"><input id="blank-toggle" type="checkbox" checked> <span data-i18n="blanks">Leerwürfe zügig durchlaufen</span></label>
+      <label class="check"><input id="watch-toggle" type="checkbox"> <span data-i18n="watch">Nach jedem Computerwurf anhalten</span></label>
       <div class="links">
         <button value="rules" class="small" data-i18n="rulesBtn">Regeln &amp; Geschichte</button>
         <button value="lexicon" class="small" data-i18n="lexBtn">Die 56 Tugenden</button>
@@ -101,7 +103,7 @@
         <button data-v="summe" data-i18n="m_summe">Summe</button><button data-v="augen" data-i18n="m_augen">Augen</button><button data-v="vokal" data-i18n="m_vokal">Vokale</button><button data-v="rad" data-i18n="m_rad">Rad</button>
       </div>
       <p class="hint" id="mode-hint"></p>
-      <label class="check" id="opt-read-row"><input id="opt-read" type="checkbox"> <span data-i18n="optRead">Selbst lesen: Vokale und Konsonant antippen</span></label>
+      <label class="check" id="opt-read-row"><input id="opt-read" type="checkbox"> <span data-i18n="optRead">Selbst lesen und Buchstaben antippen. Ohne Haken liest das Spiel automatisch und markiert die Buchstaben.</span></label>
 
       <div class="section" data-i18n="endSec">Ende</div>
       <div class="seg" data-name="end">
