@@ -229,3 +229,38 @@ for (const v of VIRTUES) {
   L.push(`| ${v.dice.map((d) => R[d]).join('·')} | ${v.la} | ${a.all}/216 | ${v.la === "Karitas" ? "2nd throw 26/27" : a.ok + "/" + a.all} | ${consSides(v.la).filter(Boolean).length}/4 | ${exact} ≈ ${(num(x) * 100).toFixed(3)} % | ${PO[v.la]}/864${eq(x, F(PO[v.la], 864)) ? '' : ' †'} | ${CARDOSO[v.la].toFixed(3)} %${mark} |`);
 }
 console.log(L.join('\n'));
+
+// Optionaler Langtest: acht Würfe ohne Nachwurf, jeder lesbare Wurf wird erkannt.
+// Jede Summe bzw. Tugend kann pro Partie genau einmal einen Treffer liefern.
+if (process.argv.includes('--simulation')) {
+  const { newGame, throwDice, claimRead, passRead, endTurn } = await import('../src/logic.js');
+  const sums = Array(19).fill(0);
+  for (const v of VIRTUES) sums[v.pts] += num(throwP.get(v.la));
+  const n = 30000, rounds = 8;
+  for (const variant of ['summe', 'augen', 'vokal', 'lesen', 'rad']) {
+    const mode = variant === 'lesen' ? 'vokal' : variant;
+    const probs = mode === 'summe' ? sums : mode === 'rad' ? Array(56).fill(1 / 56)
+      : [...(mode === 'augen' ? throwP : P).values()].map(num);
+    const expected = probs.reduce((s, p) => s + 1 - (1 - p) ** rounds, 0);
+    let seed = 388066, hits = 0, squares = 0;
+    const rng = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const g = newGame({ mode, rounds, read: variant === 'lesen', reroll: false });
+      let count = 0;
+      for (let j = 0; j < rounds; j++) {
+        const r = throwDice(g, rng);
+        if (r.pending && !claimRead(g)) passRead(g);
+        if (r.ok) count++;
+        endTurn(g);
+      }
+      if (!g.over) throw Error('Partie ohne Ende');
+      hits += count;
+      squares += count * count;
+    }
+    // Streuung über unabhängige Partien, da Züge innerhalb einer Partie zusammenhängen.
+    const mean = hits / n, se = Math.sqrt((squares / n - mean ** 2) / (n - 1));
+    const z = (mean - expected) / se;
+    console.log(variant, n, 'Partien, Soll', expected / rounds, 'Ist', mean / rounds, 'z', z);
+    if (Math.abs(z) > 5) throw Error('Trefferquote außerhalb von fünf Standardfehlern');
+  }
+}

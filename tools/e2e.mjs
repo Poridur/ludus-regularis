@@ -1,4 +1,4 @@
-// Aufruf: node tools/e2e.mjs (Chrome ggf. über CHROME wählen)
+// Aufruf: node tools/e2e.mjs [--langtest] (Chrome ggf. über CHROME wählen)
 import { newGame, throwDice } from '../src/logic.js';
 import puppeteer from 'puppeteer-core';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +15,7 @@ const types = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'applicat
 // Nur die Testseite bekommt Einblick in den Modulzustand.
 const probe = `
 window.spiel = () => ({ phase, g: game(), reading, preview, draw, blankRun, dice3d: use3d(),
-  next: t('next'),
+  tally, ranking, scores: state.scores, next: t('next'),
   pos: () => (use3d() && d3.pos(0)) || L.parts[0] });
 layout();
 window.leseprobe = { state, newGame, throwDice, startReading, showSolution, begin: () => { phase = "read"; } };
@@ -37,7 +37,8 @@ async function init(page) {
   await page.evaluateOnNewDocument(() => {
     // Dateien kommen direkt aus dem Projekt. Timer einzeln vorspulen.
     delete Navigator.prototype.serviceWorker;
-    let now = 0, id = 0, seed = 12345;
+    let now = 0, id = 0, seed = Number(sessionStorage.seed || 12345);
+    window.addEventListener('unhandledrejection', (e) => console.error(String(e.reason)));
     Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     performance.now = () => now;
     const queue = new Map();
@@ -55,21 +56,72 @@ async function init(page) {
   await page.goto(origin);
 }
 
-function play(log, reloads, watch) {
+async function play(log, reloads, watch) {
   const $ = (id) => document.getElementById(id);
   const check = (ok, msg) => { if (!ok) throw Error(msg + ' / ' + spiel().phase + ' / ' + log.moves.slice(-12)); };
+  const zufall = () => (log.seed = log.seed * 48271 % 2147483647) / 2147483647;
+  const plus = (k) => log.phases[k] = (log.phases[k] || 0) + 1;
+  const close = (id, value = '') => new Promise((resolve) => {
+    $(id).addEventListener('close', resolve, { once: true });
+    $(id).close(value);
+  });
   const twice = (b) => {
     check(!b.disabled && !b.hidden, 'Knopf gesperrt');
     b.click();
     const before = [spiel().phase, localStorage.getItem('tugendspiel.v1')];
+    tick(1 + Math.floor(zufall() * 299));
     b.click();
     check(before[0] === spiel().phase && before[1] === localStorage.getItem('tugendspiel.v1'), 'Doppeltipp');
   };
   const { g } = spiel(), s = g.setup, n = g.players.length;
+  let start = Date.now();
   for (let step = 0; step < 150000; step++) {
     const { phase, reading, preview, pos, draw } = spiel();
     const p = g.players[g.turn], roll = $('btn-roll');
     tick(800);
+    if (log.turn !== log.count) { log.turn = log.count; log.steps = 0; start = Date.now(); }
+    check(++log.steps < 100 && Date.now() - start < 30000, 'Zeitlimit pro Zug');
+    const { tally, ranking, scores } = spiel();
+    const owner = Array(56).fill(-1);
+    g.players.forEach((x, i) => {
+      for (const v of x.owned) { check(owner[v] === -1, 'Doppelbesitz'); owner[v] = i; }
+      const val = $('players').children[i].querySelector('.val');
+      check(parseInt(val.textContent) === tally(x.owned, s).value, 'Wertung');
+    });
+    check(owner.join() === g.owner.join(), 'Besitz');
+    check(Object.values(scores).flat().length === +(phase === 'over' && n === 1), 'Bestenliste');
+    if (phase === 'rolling' && !g.over && log.restart && log.count >= 1) {
+      $('btn-new').click();
+      await close('confirm', 'ok');
+      await close('setup', 'start');
+      plus('neustart');
+      return { log: { seed: log.seed, phases: log.phases, auto: log.auto, moves: [], count: 0 }, again: true };
+    }
+    if (phase === 'cpu' && p.cpu && !g.over && zufall() < 0.13) {
+      const id = ['menu', 'rules', 'lexicon', 'player'][Math.floor(zufall() * 4)];
+      if (id === 'player') $('players').firstChild.click();
+      else {
+        $('btn-menu').click();
+        if (id !== 'menu') await close('menu', id);
+      }
+      check($(id).open, id);
+      tick();
+      check(spiel().phase === phase, 'Dialog hält nicht an');
+      await close(id);
+      plus(id);
+    }
+    if (['roll', 'quiz', 'read', 'solution', 'watch'].includes(phase) && log.count && (!log.phases['lang-' + phase] || zufall() < 0.025)) {
+      const old = document.documentElement.lang;
+      const question = $('c-quiz').textContent;
+      $('btn-menu').click();
+      document.querySelector('#lang-seg button:not(.on)').click();
+      await close('menu');
+      check(old !== document.documentElement.lang, 'Sprachwechsel');
+      if (phase === 'quiz') check(question !== $('c-quiz').textContent, 'Quizsprache');
+      plus('lang-' + phase);
+      plus('sprache');
+      tick(800);
+    }
     if (phase === 'rolling') {
       if (!$('reader').hidden) {
         check(!s.read && !p.cpu && s.mode === 'vokal', 'Automatisch lesen');
@@ -94,7 +146,7 @@ function play(log, reloads, watch) {
         log.moves.push(g.turn + (g.rerolled ? '+' : ''));
         g.players.forEach((x, i) => check(x.throws === Math.ceil((log.count - i) / n), 'Wurfzahl'));
       }
-      if (!reloads.includes('rolling')) return { log, reload: 'rolling' };
+      if (!reloads.includes('rolling') || zufall() < 0.006) return { log, reload: 'rolling' };
       if (s.mode === 'rad') tick(3000);
       draw();
       tick();
@@ -112,6 +164,11 @@ function play(log, reloads, watch) {
       continue;
     }
     if (phase === 'over') {
+      ranking(g).forEach((r, i) => {
+        const row = $('over-list').children[i];
+        check(row.querySelector('.nm').textContent === r.name && row.classList.contains('win') === (n > 1 && r.top)
+          && +row.querySelector('.val').textContent === r.value, 'Sieger');
+      });
       check(g.over && g.counted && $('over').open, 'Enddialog');
       check(!g.owner.includes(-1) || (s.end === 'sext' && log.count === n * s.rounds)
         || (s.end === 'target' && p.owned.length >= s.target), 'Spielende');
@@ -130,7 +187,7 @@ function play(log, reloads, watch) {
     }
     const last = s.end === 'sext' && log.count === n * s.rounds;
     const pause = phase === 'watch' && last ? 'watchEnd' : phase;
-    if (!reloads.includes(pause) && phase !== 'roll') return { log, reload: pause };
+    if (!reloads.includes(pause) || zufall() < 0.012) return { log, reload: pause };
     if (phase === 'watch') {
       check(roll.textContent === spiel().next, 'Weiter fehlt');
       check($('roll-hint').textContent.includes(p.name), 'Name fehlt');
@@ -161,32 +218,49 @@ try {
   assert.equal(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.watch, key), true);
   const reloads = [], phases = {};
   let games = 0;
-  for (const variant of ['summe', 'augen', 'vokal', 'lesen', 'rad']) {
-    for (const [i, seats] of ['H', 'HC', 'HCC', 'HCCC', 'HH', 'HHCC', 'CCC', 'HC', 'HC', 'H'].entries()) {
+  await Promise.all(['summe', 'augen', 'vokal', 'lesen', 'rad'].map(async (variant) => {
+    const context = await browser.createBrowserContext();
+    const page = await context.newPage();
+    await init(page);
+    const local = {}, loaded = [];
+    let turns = 0, extras = 0;
+    const langtest = process.argv.includes('--langtest');
+    for (let i = 0; i < (langtest ? 108 : 18); i++) {
+      const seats = ['H', 'HC', 'HCC', 'HCCC', 'HH', 'HHCC'][i % 6];
+      const seed = 740001 + ['summe', 'augen', 'vokal', 'lesen', 'rad'].indexOf(variant) * 1000 + i;
+      let z = seed;
+      const rand = () => (z = z * 48271 % 2147483647) / 2147483647;
+      const bit = () => rand() < 0.5;
+      rand(); // Benachbarte Saaten vor der ersten Optionswahl mischen.
       const mode = variant === 'lesen' ? 'vokal' : variant;
       const players = [...seats].map((x, k) => ({ name: x + k, cpu: x === 'C' }));
-      const setup = { mode, players, read: variant === 'lesen', rounds: i >= 8 ? 24 : 6, target: 3,
-        end: i === 7 ? 'all' : [2, 4].includes(i) ? 'target' : 'sext',
-        scoring: i % 3 ? 'points' : 'count', unions: i % 4 === 1 ? 'cardoso' : 'all21',
-        wreaths: !!(i % 2), reroll: i !== 2 && i !== 5 && i < 8, learn: i % 3 !== 2, talk: i % 4 !== 2 };
-      const settings = { sound: false, fast: !!(i % 2), blanks: i !== 4 && i !== 3, watch: i !== 2 && i !== 7 && i !== 8,
-        dice3d: [1, 4, 5].includes(i), lang: ['de', 'en', 'la'][i % 3] };
-      console.log(variant, seats, setup.end);
+      const setup = { mode, players, read: variant === 'lesen', rounds: seats === 'H' ? 16 : 4, target: 3,
+        end: seats === 'H' ? 'sext' : (langtest ? i >= 97 && i <= 101 : i === 13) ? 'all' : Math.floor(i / 6) % 2 ? 'target' : 'sext',
+        scoring: Math.floor(i / 6) % 3 ? 'points' : 'count', unions: Math.floor(i / 6) % 3 === 1 ? 'cardoso' : 'all21',
+        wreaths: bit(), reroll: bit(), learn: bit(), talk: bit() };
+      const settings = { sound: false, fast: bit(), blanks: bit(), watch: bit(), dice3d: bit(), lang: ['de', 'en', 'la'][Math.floor(rand() * 3)] };
+      // Im kurzen Lauf mindestens einen Solo-Leerwurf ohne Nachwurf abdecken.
+      if (!langtest && seed === 740001) settings.blanks = true;
+      console.log(variant, seats, setup.end, seed);
+      await page.evaluate((x) => { sessionStorage.seed = x; }, seed);
       await page.evaluate((k, s) => localStorage.setItem(k, JSON.stringify(s)), key, { seenRules: true, settings, setup });
       await page.reload();
       assert.equal(await page.evaluate(() => spiel().dice3d), settings.dice3d);
       assert.equal(await page.evaluate(() => document.documentElement.lang), settings.lang);
-      let log = { moves: [], count: 0, phases, auto: settings.blanks };
+      let log = { seed: z, restart: bit() && bit(), moves: [], count: 0, phases: local, auto: settings.blanks };
       for (;;) {
         assert.deepEqual(errors, []);
-        const result = await page.evaluate(play, log, reloads, settings.watch);
+        const result = await page.evaluate(play, log, loaded, settings.watch)
+          .catch((e) => { throw Error('Saat ' + seed + ': ' + e.message); });
         log = result.log;
-        Object.assign(phases, log.phases);
+        Object.assign(local, log.phases);
+        if (result.again) continue;
         if (!result.reload) break;
         const snapshot = () => page.evaluate(() => JSON.stringify([spiel().phase, spiel().g, spiel().preview,
           spiel().phase === 'quiz' && document.querySelector('#c-quiz').textContent,
           ['read', 'solution'].includes(spiel().phase) && document.querySelector('#r-word').innerHTML]));
         const before = await snapshot();
+        await page.evaluate((x) => { sessionStorage.seed = x; }, log.seed);
         await page.reload();
         assert.deepEqual(errors, []);
         if (result.reload === 'answered') assert.equal(await page.evaluate(() => spiel().phase), 'talk');
@@ -194,18 +268,25 @@ try {
           const g = await page.evaluate(() => spiel().g);
           assert.deepEqual(g.players, JSON.parse(before)[1].players);
         } else assert.equal(await snapshot(), before, result.reload);
-        reloads.push(result.reload);
+        if (!loaded.includes(result.reload)) loaded.push(result.reload);
+        log.phases.laden = (log.phases.laden || 0) + 1;
       }
-      console.log(++games, log.count, 'Züge', log.moves.join(' '));
+      turns += log.count;
+      extras += log.moves.length - log.count;
+      console.log(++games, variant, log.count, log.moves.length - log.count, seed);
     }
-  }
+    console.log(variant, turns, 'Züge,', extras, 'Nachwürfe');
+    for (const p of loaded) if (!reloads.includes(p)) reloads.push(p);
+    for (const [k, v] of Object.entries(local)) phases[k] = (phases[k] || 0) + v;
+    await context.close();
+  }));
   assert.deepEqual(errors, []);
   assert.ok(phases.auto > 0);
   await page.evaluate(checkLetters);
   await readerLayout(page);
   assert.deepEqual(errors, []);
   assert.ok(phases.solo > 0);
-  assert.deepEqual(reloads.sort(), ['answered', 'decide', 'quiz', 'read', 'rolling', 'solution', 'talk', 'watch', 'watchEnd']);
+  assert.deepEqual(reloads.sort(), ['answered', 'decide', 'quiz', 'read', 'roll', 'rolling', 'solution', 'talk', 'watch', 'watchEnd']);
   console.log(games, 'Partien', phases, 'Neu geladen', reloads);
 } finally { await browser.close(); }
 

@@ -1277,6 +1277,12 @@ function applyLang(l) {
 Array.prototype.forEach.call(document.querySelectorAll('#lang-seg button'), (b) => b.addEventListener('click', () => {
   state.settings.lang = b.dataset.lang;
   applyLang(b.dataset.lang);
+  // Offene Aufgaben mit derselben Auswahl in der neuen Sprache aufbauen.
+  if (phase === 'quiz') startQuiz(state.shown.focus);
+  if (phase === 'read' || phase === 'solution') {
+    startReading();
+    if (phase === 'solution') showSolution();
+  }
   save();
   updater.refreshVersion();
   $('stats').textContent = t('gamesPlayed', state.games);
